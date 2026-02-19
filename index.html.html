@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Marco Lógico Millonario</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle, #0a0a3c, #000);
+    color: white;
+}
+
+.game {
+    width: 700px;
+    margin: 40px auto;
+    background: #0f0f2e;
+    padding: 25px;
+    border-radius: 15px;
+    border: 3px solid gold;
+}
+
+.screen {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    z-index: 10;
+}
+
+#winner {
+    background: radial-gradient(circle, gold, #b8860b);
+    color: black;
+}
+
+#loser {
+    background: radial-gradient(circle, darkred, black);
+}
+
+.screen h1 {
+    font-size: 60px;
+    margin-bottom: 20px;
+}
+
+.screen button {
+    padding: 15px 30px;
+    font-size: 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+h2 {
+    text-align: center;
+    color: gold;
+}
+
+.question {
+    font-size: 22px;
+    margin: 20px 0;
+    text-align: center;
+}
+
+.answers button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    font-size: 16px;
+    background: #1e1e6e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.answers button:hover {
+    background: gold;
+    color: black;
+}
+
+.progress-container {
+    background: #333;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+.progress-bar {
+    height: 20px;
+    width: 0%;
+    background: gold;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- JUEGO -->
+<div class="game" id="game">
+    <h2>¿Quién sabe de Marco Lógico?</h2>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <div class="question" id="question"></div>
+
+    <div class="answers">
+        <button id="a0" onclick="answer(0)"></button>
+        <button id="a1" onclick="answer(1)"></button>
+        <button id="a2" onclick="answer(2)"></button>
+        <button id="a3" onclick="answer(3)"></button>
+    </div>
+</div>
+
+<!-- GANADOR -->
+<div class="screen" id="winner">
+    <h1>🎉 GANADOR 🎉</h1>
+    <p>Completaste todas las preguntas</p>
+    <button onclick="restart()">Jugar de nuevo</button>
+</div>
+
+<!-- PERDEDOR -->
+<div class="screen" id="loser">
+    <h1>❌ PERDISTE ❌</h1>
+    <p>Respuesta incorrecta</p>
+    <button onclick="restart()">Intentar otra vez</button>
+</div>
+
+<script>
+const questions = [
+ {q:"¿Qué es el marco lógico?", a:[
+   "Un método financiero",
+   "Una herramienta de gestión de proyectos",
+   "Un tipo de organigrama",
+   "Un plan contable"
+ ], c:1},
+
+ {q:"¿Qué documento resulta del marco lógico?", a:[
+   "Cronograma",
+   "Matriz de planificación",
+   "Presupuesto",
+   "Informe final"
+ ], c:1},
+
+ {q:"¿Qué representa el Fin?", a:[
+   "Actividades",
+   "Impacto a largo plazo",
+   "Productos del proyecto",
+   "Indicadores"
+ ], c:1},
+
+ {q:"¿Qué nivel describe bienes o servicios entregados?", a:[
+   "Actividades",
+   "Propósito",
+   "Componentes",
+   "Supuestos"
+ ], c:2},
+
+ {q:"¿Qué permite medir el logro de objetivos?", a:[
+   "Supuestos",
+   "Indicadores",
+   "Actividades",
+   "Fin"
+ ], c:1},
+
+ {q:"¿Dónde se comprueban los indicadores?", a:[
+   "Medios de verificación",
+   "Propósito",
+   "Actividades",
+   "Fin"
+ ], c:0},
+
+ {q:"¿Qué son los supuestos?", a:[
+   "Condiciones externas necesarias",
+   "Resultados del proyecto",
+   "Actividades",
+   "Indicadores"
+ ], c:0},
+
+ {q:"¿Qué nivel describe las acciones del proyecto?", a:[
+   "Fin",
+   "Propósito",
+   "Componentes",
+   "Actividades"
+ ], c:3},
+
+ {q:"¿Qué asegura coherencia entre niveles?", a:[
+   "Lógica vertical",
+   "Presupuesto",
+   "Cronograma",
+   "Informe"
+ ], c:0},
+
+ {q:"¿Para qué sirve el marco lógico?", a:[
+   "Diseñar, ejecutar y evaluar proyectos",
+   "Hacer balances",
+   "Crear organigramas",
+   "Gestionar personal"
+ ], c:0}
+];
+
+let current = 0;
+
+function load(){
+    document.getElementById("question").innerText = questions[current].q;
+    questions[current].a.forEach((text,i)=>{
+        document.getElementById("a"+i).innerText = text;
+    });
+    document.getElementById("progress").style.width =
+        (current / questions.length) * 100 + "%";
+}
+
+// 👇 ESTO ES CLAVE
+document.getElementById("winner").style.display = "none";
+document.getElementById("loser").style.display = "none";
+
+function answer(i){
+    if(i === questions[current].c){
+        current++;
+        if(current < questions.length){
+            load();
+        } else {
+            endGame(true);
+        }
+    } else {
+        endGame(false);
+    }
+}
+
+function endGame(win){
+    document.getElementById("game").style.display = "none";
+    document.getElementById(win ? "winner" : "loser").style.display = "flex";
+}
+
+function restart(){
+    location.reload();
+}
+
+load();
+</script>
+
+</body>
+</html>
